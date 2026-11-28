@@ -1,0 +1,37 @@
+{
+  "bench": "boot",
+  "description": "Cold load of the production PWA build to tldraw editor mounted (tn:canvas-ready).",
+  "commit": "0182aa6",
+  "date": "2026-11-28T04:14:24.060Z",
+  "hardware": {
+    "platform": "linux 6.18.44-fc-v880",
+    "arch": "x64",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "memoryGB": 15.7,
+    "ci": false
+  },
+  "runtime": {
+    "node": "v22.23.5",
+    "browser": "chromium 158.0.8127.36"
+  },
+  "samples": 15,
+  "metrics": {
+    "boot.canvasReady.p50": {
+      "value": 173.6,
+      "unit": "ms"
+    },
+    "boot.canvasReady.p95": {
+      "value": 199.3,
+      "unit": "ms"
+    },
+    "boot.canvasReady.min": {
+      "value": 163,
+      "unit": "ms"
+    },
+    "boot.canvasReady.max": {
+      "value": 199.3,
+      "unit": "ms"
+    }
+  }
+}

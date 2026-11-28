@@ -34,4 +34,16 @@ export default defineConfig(
       },
     },
   },
+  {
+    // Functions passed to page.evaluate() run in the browser.
+    files: ['bench/**/*.mjs', 'app/scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        performance: 'readonly',
+        requestAnimationFrame: 'readonly',
+        document: 'readonly',
+        window: 'readonly',
+      },
+    },
+  },
 )
