@@ -17,17 +17,27 @@ Requirements live in `SPEC.md`. Read it in full before starting any phase.
 - MCP servers for development are in `.mcp.json`. Playwright MCP drives the running app for UI checks.
 
 ## Commands
-Filled in during P0. Keep exact and current.
-- install:
-- dev desktop:
-- dev PWA:
-- test:
-- e2e:
-- bench:
-- build:
+Exact and current. Run from the repo root.
+- install: `corepack enable` then `pnpm install`
+- dev desktop: `pnpm dev:desktop`
+- dev PWA: `pnpm dev:pwa` (http://localhost:5173; HTTPS on the LAN after `pnpm certs`)
+- test: `pnpm test` (Vitest: core + app)
+- e2e: `pnpm e2e` (Playwright: Chromium, WebKit, PWA build) · `pnpm e2e:desktop` (Electron; on Linux wrap in `xvfb-run --auto-servernum`)
+  - Containers with a preinstalled Chromium and no WebKit: `PW_CHROMIUM_EXECUTABLE=/opt/pw-browsers/chromium pnpm e2e --project chromium --project pwa`
+- checks: `pnpm typecheck` · `pnpm lint` · `pnpm format:check`
+- bench: `pnpm bench` (writes `bench/results/*.json` and `metrics.json`)
+- build: `pnpm build`
+- icons: `node app/scripts/render-icons.mjs` (after editing `app/public/icon.svg`)
 
 ## Repo map
-Filled in during P0 (SPEC §4).
+- `core/` — platform-neutral TypeScript. `test/boundaries.test.ts` enforces no React/Electron/tldraw/Node imports.
+- `app/` — React renderer (PWA + Electron window). `src/design/` tokens, contrast, theme, fonts · `src/chrome/` command strip, status bar, command line · `src/canvas/` grid · `e2e/` Playwright · `vite.config.ts` PWA build.
+- `desktop/` — Electron main + preload (`src/`), `electron.vite.config.ts` (renderer built from `app/`), `e2e/`.
+- `site/` — Astro portfolio skeleton.
+- `bench/` — lab benchmarks (`boot/`), `aggregate.mjs`, `results/`.
+- `scripts/certs.mjs` — mkcert certificates for iPad HTTPS.
+- `docs/` — SETUP, DECISIONS + `adr/`, `journal/`, LICENSES.
+- `.github/workflows/ci.yml` — CI.
 
 ## Status
-Current phase: P0, not started. Update at the end of every phase.
+Current phase: P0 in review (pull request open). Next: P1. Update at the end of every phase.
