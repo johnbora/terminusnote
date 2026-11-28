@@ -1,9 +1,9 @@
-# Canvas Notebook — SPEC v2
+# TerminusNote — SPEC v2
 
 Commit this file as `SPEC.md` at the repo root. It is the requirements document. Read it in full before each phase. Record every significant decision and every deviation as an ADR in `docs/adr/` (index: `docs/DECISIONS.md`).
 
 ## 1. Context
-Single-user personal app. Owner works on a Mac/Windows desktop and an iPad with Apple Pencil.
+Single-user personal app. Owner develops on a Windows PC and uses a Windows/Mac desktop and an iPad with Apple Pencil.
 
 Purpose 1: OneNote-style free-form pages — ink, images, PDF printouts, nested tables — without OneNote's unreliable sync.
 Purpose 2: turn scattered thinking into a structured graph (ideas → branches → details) that the owner and AI agents both read and edit. Canvas, files and agents stay in sync in both directions.
@@ -27,7 +27,8 @@ Current docs for the installed versions. These APIs changed across majors; do no
 - elkjs. JSON Canvas 1.0 spec (jsoncanvas.org).
 
 ## 3. Fixed stack — ask before substituting or adding dependencies
-- pnpm workspaces, TypeScript strict, Node 22 LTS.
+- pnpm workspaces, TypeScript strict, Node 26 LTS.
+- Cross-platform tooling: every script runs on Windows and macOS. No bash-only syntax in package.json scripts; use Node scripts, cross-env or shx. `.gitattributes` forces LF line endings.
 - React + Vite renderer.
 - Canvas: tldraw SDK (current major). Dev builds run without a key. Production key from `VITE_TLDRAW_LICENSE_KEY`.
 - Rich text + tables: TipTap v3 with its Table extensions (prosemirror-tables), inside a custom tldraw shape.
@@ -53,8 +54,8 @@ Current docs for the installed versions. These APIs changed across majors; do no
 - `mcp/` — MCP server. Transports: stdio and Streamable HTTP.
 - `cloud/` — AWS Lambdas: mirror-builder, dispatcher, webhook, MCP HTTP host, telemetry-forwarder.
 - `observability/` — dashboards and alert rules as code.
-- `agents/canvas-keeper/` — Managed Agents files: agent.md, environment.yaml, vault.yaml.
-- `python/canvasnb/` — Python package.
+- `agents/terminus-keeper/` — Managed Agents files: agent.md, environment.yaml, vault.yaml.
+- `python/terminusnote/` — Python package.
 - `infra/` — CloudFormation: bucket, Lambdas, function URLs, IAM, parameters.
 - `bench/` — reproducible benchmarks and the agent eval; results in `bench/results/`.
 - `demo/` — synthetic demo notebook and recorded agent replays.
@@ -164,7 +165,7 @@ Per-device state files; no server holds state.
 Generated in `core/` (pure TS, no DOM) from Yjs state. Written to S3 `mirror/` by the mirror-builder Lambda on each doc change, and to a local folder by the desktop app.
 ```
 AGENTS.md                              format description + rules for agents
-.claude/skills/canvas-notebook/SKILL.md   Claude skill: read the mirror, edit via MCP
+.claude/skills/terminusnote/SKILL.md   Claude skill: read the mirror, edit via MCP
 manifest.json                          schemaVersion, sections, pages, paths, updatedAt
 schema/*.schema.json                   JSON Schema: page, node, edge, table, op, job
 pages/<section>/<page>/page.json       canonical
@@ -210,22 +211,22 @@ graph/nodes.jsonl, graph/edges.jsonl   notebook-wide, one record per line, for d
   - 3+ images dropped together → `ingest-images`: frame as a mood board, caption, tag, group by theme.
   - Document or folder linked → `ingest-doc`: per-node summaries, proposed depends-on edges.
   - Each rule: enabled, instruction template, autoReview.
-- Dispatcher Lambda: S3 PutObject trigger under `docs/`, ignoring keys written by agent devices. Loads the index, finds pending jobs, claims each by conditional create of `jobs/<jobId>.claim` (If-None-Match: *) for exactly-once processing. Voice jobs: Amazon Transcribe batch → transcript to sidecar and voice node. Then creates a Managed Agents session (agent `canvas-keeper`, vault with the MCP bearer credential, session budget default $2) and sends one user.message: job instruction, transcript or text, pageId, selection, viewport. Job → running with sessionId.
+- Dispatcher Lambda: S3 PutObject trigger under `docs/`, ignoring keys written by agent devices. Loads the index, finds pending jobs, claims each by conditional create of `jobs/<jobId>.claim` (If-None-Match: *) for exactly-once processing. Voice jobs: Amazon Transcribe batch → transcript to sidecar and voice node. Then creates a Managed Agents session (agent `terminus-keeper`, vault with the MCP bearer credential, session budget default $2) and sends one user.message: job instruction, transcript or text, pageId, selection, viewport. Job → running with sessionId.
 - Webhook Lambda (`session.status_idled`, signature verified with the SDK's `beta.webhooks.unwrap`): job still not completed → mark failed with the last agent message.
 - App job cards: pending / running / done / failed, progress lines, links to changesets, Retry.
-- `agents/canvas-keeper/` (synced with `ant apply`, IDs in claude-lock.json): model `claude-opus-5-5` · system prompt: maintain the owner's notebook graph; read AGENTS.md via MCP first; soft delete only; inferred edges as proposals; preserve user layout; one `apply_ops` per logical change with a clear summary; finish every job with `complete_job` or `fail_job` · mcp_servers: the HTTP MCP endpoint · mcp_toolset permission_policy `always_allow` (own server, every write reversible) · web tools disabled. Vault: `static_bearer` credential keyed by the MCP URL.
+- `agents/terminus-keeper/` (synced with `ant apply`, IDs in claude-lock.json): model `claude-opus-5-5` · system prompt: maintain the owner's notebook graph; read AGENTS.md via MCP first; soft delete only; inferred edges as proposals; preserve user layout; one `apply_ops` per logical change with a clear summary; finish every job with `complete_job` or `fail_job` · mcp_servers: the HTTP MCP endpoint · mcp_toolset permission_policy `always_allow` (own server, every write reversible) · web tools disabled. Vault: `static_bearer` credential keyed by the MCP URL.
 - Optional, off by default: nightly `maintain` job as a Managed Agents scheduled deployment — tidy layouts, flag orphan nodes, propose links, summarize the Inbox page.
 
-### F11 — Python / ML interop (`python/canvasnb`)
-- Installable from the repo: `pip install "canvasnb[torch] @ git+<repo>#subdirectory=python"`.
-- `canvasnb.load(path | "s3://<bucket>/<notebookId>")` reads the Mirror, read-only.
+### F11 — Python / ML interop (`python/terminusnote`)
+- Installable from the repo: `pip install "terminusnote[torch] @ git+<repo>#subdirectory=python"`.
+- `terminusnote.load(path | "s3://<bucket>/<notebookId>")` reads the Mirror, read-only.
 - API: `Notebook.pages` · `Page.nodes / edges / tables` · `Node.text`, `.lineage`, `.assets` · `Table.to_html()`, `.to_grid()` (spans expanded), `.to_dataframes()` (nested tables as child frames keyed by cell id).
 - Converters: `Page.to_networkx()`, `Notebook.to_networkx()`, `to_pyg(featurizer)` → `torch_geometric.data.Data` (edge_index, edge_type, id map), `iter_chunks()` → one text chunk per node with id + lineage for embeddings and RAG.
-- Writes: `canvasnb.Client(mcp_url, token).apply_ops(...)` over the official Python MCP SDK. Same op schema.
+- Writes: `terminusnote.Client(mcp_url, token).apply_ops(...)` over the official Python MCP SDK. Same op schema.
 - pytest against fixture notebooks generated by `core/` tests (shared fixtures directory).
 
 ### F12 — Packaging, deploy, backup
-- `pnpm dist:mac`, `pnpm dist:win`. Unsigned builds acceptable; README covers opening unsigned apps on macOS.
+- `pnpm dist:win` runs on the Windows dev machine. `pnpm dist:mac` runs only on macOS, so mac installers come from the GitHub Actions macOS runner. Unsigned builds acceptable; README covers opening unsigned apps on macOS.
 - GitHub Actions: PR → typecheck, lint, unit, e2e (Chromium), pytest. Tag `v*` → mac + win installers on a GitHub Release.
 - PWA on Vercel (works with a private repo). README: "Add to Home Screen" on iPad.
 - `infra/` deploys bucket, Lambdas, function URLs, IAM. Secrets (Anthropic API key, MCP bearer token, Transcribe role) in SSM Parameter Store, never in the repo.
@@ -270,7 +271,7 @@ Demo mode
 
 Portfolio site (`site/`, Astro, static)
 - Overview: one-line pitch, 20-second loop video, "Try the demo", repo link.
-- Case study: problem (OneNote sync failures, no nested tables elsewhere) · constraints · architecture diagram drawn in Canvas Notebook and exported as SVG · five hard problems, each problem → approach → measured result → evidence links:
+- Case study: problem (OneNote sync failures, no nested tables elsewhere) · constraints · architecture diagram drawn in TerminusNote and exported as SVG · five hard problems, each problem → approach → measured result → evidence links:
   1. Nested, merged tables that export as true vector.
   2. Sync that cannot produce write conflicts.
   3. Agent edits that are attributed and undoable in one step.
@@ -368,7 +369,7 @@ Lab benchmarks (F13, F14.6) prove the design. F15 proves real use: what happened
 - MCP server records every tool call: latency, error, bytes returned. Bytes returned drive input tokens; a dashboard ranks tools by bytes.
 - Transcribe seconds per job. AWS spend by cost-allocation tag.
 - Derived metrics: cost per job kind · cost per automation rule · cache-read ratio · cost per kept changeset (not undone within 24 h) · undo rate per job kind · proposal accept rate. Undo rate is the agent's field quality score.
-- Budgets: per-job session budget (F10, default $2) · daily cap (default $5) and monthly cap (default $40) enforced by the dispatcher from stored job usage; over a cap, jobs wait as `held` with a banner and a one-tap raise · Anthropic Console spend limit as the backstop · AWS Budgets alarm (default $10/month) by SNS email · every AWS resource tagged `app=canvas-notebook`.
+- Budgets: per-job session budget (F10, default $2) · daily cap (default $5) and monthly cap (default $40) enforced by the dispatcher from stored job usage; over a cap, jobs wait as `held` with a banner and a one-tap raise · Anthropic Console spend limit as the backstop · AWS Budgets alarm (default $10/month) by SNS email · every AWS resource tagged `app=terminusnote`.
 - Optional monthly reconciliation: Usage and Cost Analytics API (beta, admin credential) against summed job costs; a gap over 5 % is flagged.
 
 #### F15.4 Latency SLOs (field data, p95 over 28 days)
@@ -432,7 +433,7 @@ Microsoft Graph OneNote API, delegated auth: page HTML → note-blocks at their 
 Inbound: the notebook is an MCP server any MCP client can use (F9.2). Outbound: the in-app agent uses other MCP servers to pull outside material into the notebook.
 
 #### F17.1 Inbound additions (the notebook as server)
-- MCP resources: `notebook://AGENTS.md`, `notebook://page/<pageId>.md`, `notebook://page/<pageId>.json`, `notebook://schema/<name>`.
+- MCP resources: `terminus://AGENTS.md`, `terminus://page/<pageId>.md`, `terminus://page/<pageId>.json`, `terminus://schema/<name>`.
 - MCP prompts (ready-made workflows for any client): `build_tree_from_text`, `summarize_page`, `ingest_folder`, `tidy_layout`.
 - Remote endpoint auth: OAuth per the current MCP authorization spec, owner-only, with Amazon Cognito as the authorization server, so clients that require OAuth (for example a claude.ai custom connector) can connect. The static bearer token stays for the Managed Agents vault and scripts. Verify compatibility with each client and record it in an ADR.
 - Tool schemas carry a `toolsetVersion`; a breaking change bumps it and is noted in AGENT-API.md.
@@ -456,7 +457,7 @@ Multi-user collaboration · dedicated handwriting OCR (the agent reads handwriti
 ## 8. Phases — stop at the end of each phase
 Report per phase: what works, what does not, exact commands for desktop and iPad, open decisions.
 Every phase also closes with (F13): journal entry draft, new or updated ADRs, bench scripts for the features shipped in that phase, refreshed captures for those features.
-- P0 — Scaffold: all packages exist and build; Electron app and PWA boot to an empty canvas; CLAUDE.md; CI; gitleaks; MIT license; public repo; empty `site/` skeleton; F14 tokens, MODEL/PAPER themes, UI fonts, chrome skeleton (command strip, status bar, command line shell).
+- P0 — Scaffold: all packages exist and build; Electron app and PWA boot to an empty canvas; PWA dev server reachable from the iPad over the LAN with HTTPS (mkcert; microphone, service worker and OPFS need a secure context), steps in docs/SETUP.md; CLAUDE.md; CI; gitleaks; MIT license; public repo; empty `site/` skeleton; F14 tokens, MODEL/PAPER themes, UI fonts, chrome skeleton (command strip, status bar, command line shell).
 - P1 — Shell, storage, snapshots, search, F1, F2, graph primitives (nodes, ports, edges, IDs), ops + changesets + undo, Mirror generator (page.json, page.md), Source panel read view; F14 command registry, tri-menu, command line commands, window/crossing selection, grips + snap markers, mosaic, worker-based image-drop pipeline, `bench/interaction`; F15 telemetry schema + allowlist test, local log buffers, field timers; F16 batchIds, property-based tests.
 - P2 — Spike gate, then F3. Prove TipTap tables inside a tldraw shape first: depth-6 nesting; one header merged across 3 columns over 3 cells; split; Tab navigation; typing in a nested cell under Playwright WebKit and on a real iPad. Pass → build F3. Fail → stop, report, propose an alternative (custom recursive table component), wait.
 - P3 — F4 PDF printouts; F14 title block (needs F3 tables).
@@ -492,7 +493,7 @@ Every phase also closes with (F13): journal entry draft, new or updated ADRs, be
 7. A 20-page PDF dropped → within 3 minutes a summary node and an outline subtree linked to the printout; inferred edges dashed.
 8. A folder of SKILL.md files linked → a tree of skills; the job proposes depends-on edges; accept two, reject one.
 9. Claude Code over stdio MCP: "under File format add a node called JSON Schema" → it appears on desktop and iPad.
-10. Python: `canvasnb.load(...).pages[0].to_pyg()` edge_index matches the page's edges; `Table.to_html()` of the nested table has the same structure.
+10. Python: `terminusnote.load(...).pages[0].to_pyg()` edge_index matches the page's edges; `Table.to_html()` of the nested table has the same structure.
 11. `page.json` edited in a text editor → canvas updates. Invalid edit → error file, canvas unchanged.
 12. Portfolio site live: demo runs with no credentials; replays labeled; metrics page matches the latest release's metrics.json; every claim links to a test, bench result, ADR or recording.
 13. Fresh clone on the documented hardware: `pnpm bench` reproduces every non-agent metric within 15 %.

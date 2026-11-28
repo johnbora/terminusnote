@@ -1,4 +1,4 @@
-# Canvas Notebook
+# TerminusNote
 
 Personal infinite-canvas notebook (Electron desktop + iPad PWA): ink, nested tables, PDF printouts, vector export, S3 sync, an MCP server and a Claude agent.
 Requirements live in `SPEC.md`. Read it in full before starting any phase.
@@ -13,6 +13,7 @@ Requirements live in `SPEC.md`. Read it in full before starting any phase.
 - `core/` stays free of React, Electron and DOM imports. UI and agent actions share one ops implementation in `core/`.
 - Telemetry is metadata only (SPEC F15.1).
 - Read current docs for the installed version before using an API (SPEC §2). Do not rely on memory.
+- The owner develops on Windows. Every script and command must work on Windows and macOS: no bash-only package.json scripts, no hard-coded `/` paths in Node code (use `path`).
 - MCP servers for development are in `.mcp.json`. Playwright MCP drives the running app for UI checks.
 
 ## Commands
