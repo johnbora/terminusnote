@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+*.md
+**/dist/
+**/out/
+**/dev-dist/
+**/.astro/
+**/test-results/
+**/playwright-report/
+bench/results/
+certs/
+.claude/
