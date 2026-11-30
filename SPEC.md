@@ -19,6 +19,7 @@ Principles:
 
 ## 2. Read before writing code
 Current docs for the installed versions. These APIs changed across majors; do not rely on memory.
+- Primary sources over summaries: cite the section read. Yjs docs; Shapiro et al. 2011 (CRDTs); Kleppmann et al. 2019 ("Local-first software"); Microsoft [MS-ONE] / [MS-ONESTORE] (OneNote file format); the Pointer Events, SVG 2 and ISO 32000 (PDF) specs; tldraw and prosemirror-tables source.
 - tldraw: https://tldraw.dev/llms-full.txt. Reference patterns (read, do not fork wholesale): the Workflow starter kit (ports, port bindings) and the Agent starter kit (typed actions, validation of model output) at https://tldraw.dev/starter-kits/overview.
 - TipTap v3 tables. Electron (webContents.printToPDF, safeStorage). pdfjs-dist. pdf-lib. Yjs.
 - AWS SDK v3: S3 (including conditional writes If-Match / If-None-Match), Amazon Transcribe.
@@ -58,6 +59,7 @@ Current docs for the installed versions. These APIs changed across majors; do no
 - `python/terminusnote/` — Python package.
 - `infra/` — CloudFormation: bucket, Lambdas, function URLs, IAM, parameters.
 - `bench/` — reproducible benchmarks and the agent eval; results in `bench/results/`.
+- `research/` — P0.5 spikes, measurement kits and analysis scripts. Personal data never enters it: owner-run scripts read and write outside the repo and commit aggregates only.
 - `demo/` — synthetic demo notebook and recorded agent replays.
 - `site/` — portfolio site (Astro) and `site/capture/` media scripts.
 - `docs/` — ARCHITECTURE.md, SYNC.md, FORMAT.md, AGENT-API.md, DECISIONS.md (ADR index), `adr/`, `journal/`, `portfolio/`, LICENSES.md, RUNBOOK.md, THREAT-MODEL.md, DEVICES.md, MCP-CLIENTS.md.
@@ -126,6 +128,7 @@ Storage adapters (`core/` interface):
 - Layout-cache serializer for `note-block`: after each render, measure cell rects (`getBoundingClientRect`) and text line runs (`Range.getClientRects`) relative to the shape origin; record font, size, weight, style, color per run. `toSvg` renders from the cache. Blocks never rendered on this device are rendered offscreen and measured first.
 - Options: "Outline text" (bundled fonts → paths via opentype.js), "Embed fonts" (subset, base64 @font-face).
 - PDF (desktop): exported SVG in a hidden BrowserWindow → `webContents.printToPDF` with custom page size.
+- Export correctness is checked by independent tools: each exported SVG is rendered with resvg and compared to the canvas render with pixelmatch; exported PDFs pass qpdf `--check` and veraPDF.
 - PNG 1× / 2× / 4×. JSON Canvas 1.0 (`.canvas`) for interop with Obsidian and other canvas tools.
 - Annotated PDF: pdf-lib copies the original PDF's pages and draws ink over them as vector paths (`drawSvgPath`, canvas → PDF points with y-flip, clipped to page). Original text stays selectable.
 - Documented limitation: printouts are embedded raster images inside SVG/PDF canvas exports; annotated PDF is the vector path for printouts.
@@ -458,8 +461,13 @@ Multi-user collaboration · dedicated handwriting OCR (the agent reads handwriti
 Report per phase: what works, what does not, exact commands for desktop and iPad, open decisions.
 Every phase also closes with (F13): journal entry draft, new or updated ADRs, bench scripts for the features shipped in that phase, refreshed captures for those features.
 - P0 — Scaffold: all packages exist and build; Electron app and PWA boot to an empty canvas; PWA dev server reachable from the iPad over the LAN with HTTPS (mkcert; microphone, service worker and OPFS need a secure context), steps in docs/SETUP.md; CLAUDE.md; CI; gitleaks; MIT license; public repo; empty `site/` skeleton; F14 tokens, MODEL/PAPER themes, UI fonts, chrome skeleton (command strip, status bar, command line shell).
+- P0.5 — Discovery and risk. Deeper, not bigger: no features. Raw material first (the owner's OneNote export, read locally, aggregates only; primary specs and source). Spikes with kill criteria written before they run:
+  1. Pencil latency: PWA vs a native PencilKit baseline, 240 fps video. The owner sets the threshold before filming.
+  2. Nested tables: TipTap tables inside a tldraw shape (the P2 gate, moved forward).
+  3. Sync: tldraw records ↔ Yjs ↔ per-device S3 files under seeded fault simulation (10,000 runs) plus six months of simulated growth. Any non-converging seed kills the design.
+  Plus a model check of the S3 job-claim protocol, `docs/FORMAT.md` v0, and baseline task timings (OneNote vs plan, with Keystroke-Level Model estimates). One ADR per spike: keep, change or kill. Revise this phase list from the results. Stop and report the measured numbers before P1.
 - P1 — Shell, storage, snapshots, search, F1, F2, graph primitives (nodes, ports, edges, IDs), ops + changesets + undo, Mirror generator (page.json, page.md), Source panel read view; F14 command registry, tri-menu, command line commands, window/crossing selection, grips + snap markers, mosaic, worker-based image-drop pipeline, `bench/interaction`; F15 telemetry schema + allowlist test, local log buffers, field timers; F16 batchIds, property-based tests.
-- P2 — Spike gate, then F3. Prove TipTap tables inside a tldraw shape first: depth-6 nesting; one header merged across 3 columns over 3 cells; split; Tab navigation; typing in a nested cell under Playwright WebKit and on a real iPad. Pass → build F3. Fail → stop, report, propose an alternative (custom recursive table component), wait.
+- P2 — F3, built on the P0.5 table spike. Re-check the gate first if the spike left items open: depth-6 nesting; one header merged across 3 columns over 3 cells; split; Tab navigation; typing in a nested cell under Playwright WebKit and on a real iPad. Pass → build F3. Fail → stop, report, propose an alternative (custom recursive table component), wait.
 - P3 — F4 PDF printouts; F14 title block (needs F3 tables).
 - P4 — F5 Export.
 - P5 — F6 Sync + infra; mirror-builder Lambda; F15 telemetry upload, forwarder Lambda, Grafana backend, sync-lag measurement; F16 version-skew guard, storage management, page history, sync chaos tests.
