@@ -2,14 +2,49 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
     <title>Spike: Pencil latency (raw canvas)</title>
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; touch-action: none; }
-      canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
-      #hud { position: fixed; left: 12px; top: 10px; font: 600 20px 'IBM Plex Mono', monospace; color: #111; pointer-events: none; }
-      #hud small { display: block; font-weight: 400; font-size: 13px; color: #555; }
-      button { position: fixed; right: 12px; top: 10px; font: 600 16px sans-serif; padding: 10px 16px; }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #fff;
+        touch-action: none;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        touch-action: none;
+      }
+      #hud {
+        position: fixed;
+        left: 12px;
+        top: 10px;
+        font:
+          600 20px 'IBM Plex Mono',
+          monospace;
+        color: #111;
+        pointer-events: none;
+      }
+      #hud small {
+        display: block;
+        font-weight: 400;
+        font-size: 13px;
+        color: #555;
+      }
+      button {
+        position: fixed;
+        right: 12px;
+        top: 10px;
+        font: 600 16px sans-serif;
+        padding: 10px 16px;
+      }
     </style>
   </head>
   <body>

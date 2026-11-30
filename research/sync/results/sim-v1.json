@@ -4,44 +4,15 @@
   "steps": 200,
   "convergenceRate": 0.9982,
   "nonConvergedSeeds": [
-    177,
-    853,
-    1376,
-    1437,
-    1944,
-    2184,
-    2479,
-    2953,
-    3192,
-    3535,
-    5354,
-    5725,
-    5883,
-    6817,
-    6983,
-    9394,
-    9700,
-    9986
+    177, 853, 1376, 1437, 1944, 2184, 2479, 2953, 3192, 3535, 5354, 5725, 5883, 6817, 6983, 9394,
+    9700, 9986
   ],
   "nonConvergedCount": 18,
-  "missingRecordSeeds": [
-    853,
-    1944,
-    3535,
-    6983
-  ],
+  "missingRecordSeeds": [853, 1944, 3535, 6983],
   "missingRecordCount": 4,
   "corruptValueCount": 0,
   "s3DurabilityFailures": 7,
-  "s3DurabilityFailureSeeds": [
-    1376,
-    2479,
-    2953,
-    5354,
-    5725,
-    5883,
-    9986
-  ],
+  "s3DurabilityFailureSeeds": [1376, 2479, 2953, 5354, 5725, 5883, 9986],
   "healRounds": {
     "p50": 1,
     "p95": 2,
