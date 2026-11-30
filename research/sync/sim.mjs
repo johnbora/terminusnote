@@ -158,7 +158,11 @@ function runSeed(seed, mode) {
     pulling: false,
     lastOp: -99,
   }))
-  for (const d of devices) d.map = d.doc.getMap('records')
+  for (const d of devices) {
+    // Yjs breaks ties by client ID; derive it from the seed so every run replays exactly.
+    d.doc.clientID = 1 + Math.floor(rng() * 2 ** 30)
+    d.map = d.doc.getMap('records')
+  }
 
   const created = new Set()
   const deleted = new Set()
@@ -290,6 +294,7 @@ function runSeed(seed, mode) {
     drain(now + 1)
   }
 
+  const chaosFault = { ...fault }
   // Healing phase: the network becomes perfect; nobody edits any more.
   Object.assign(fault, { dropReq: 0, dropResp: 0, dup: 0, maxDelay: 1 })
   drain(now + TIMEOUT * 3)
@@ -306,6 +311,30 @@ function runSeed(seed, mode) {
     if (same() && devices.every((d) => !d.dirty && !d.pushing)) break
   }
 
+  function debugState() {
+    const ref = new Set(Object.keys(devices[0].map.toJSON()))
+    return {
+      devices: devices.map((d) => {
+        const keys = new Set(Object.keys(d.map.toJSON()))
+        return {
+          name: d.name,
+          records: keys.size,
+          onlyHere: [...keys].filter((k) => !ref.has(k)).length,
+          missingVsDesktop: [...ref].filter((k) => !keys.has(k)).length,
+          dirty: d.dirty,
+          pushing: d.pushing,
+          pulling: d.pulling,
+          myEtag: d.myEtag,
+          seen: Object.fromEntries(d.seen),
+        }
+      }),
+      s3: [...s3.objects].map(([key, o]) => {
+        const doc = new Y.Doc()
+        Y.applyUpdate(doc, o.body)
+        return { key, etag: o.etag, records: doc.getMap('records').size }
+      }),
+    }
+  }
   const final = devices[0].map.toJSON()
   const finalIds = new Set(Object.keys(final))
   const converged = same()
@@ -330,7 +359,8 @@ function runSeed(seed, mode) {
     deletes: deleted.size,
     healRounds: rounds,
     records: finalIds.size,
-    fault,
+    fault: chaosFault,
+    ...(process.env.SIM_DEBUG ? { debug: debugState() } : {}),
   }
 }
 
@@ -363,7 +393,7 @@ function summarize(mode, results) {
 }
 
 if (ONE_SEED !== null) {
-  for (const mode of MODES) console.log(mode, runSeed(ONE_SEED, mode))
+  for (const mode of MODES) console.dir({ mode, ...runSeed(ONE_SEED, mode) }, { depth: 6 })
 } else {
   const outDir = fileURLToPath(new URL('./results/', import.meta.url))
   mkdirSync(outDir, { recursive: true })
