@@ -28,6 +28,8 @@ Exact and current. Run from the repo root.
 - bench: `pnpm bench` (writes `bench/results/*.json` and `metrics.json`)
 - build: `pnpm build`
 - icons: `node app/scripts/render-icons.mjs` (after editing `app/public/icon.svg`)
+- research (P0.5): `pnpm --filter @terminusnote/research test` (unit tests) · `node research/sync/sim.mjs --mode both --seeds 10000` (~16 min) · `node research/sync/growth.mjs` · `node research/claim/check.mjs` · `node research/latency/analyze.mjs` · `node research/onenote/stats.mjs`
+- spike pages (dev server only): `/spikes/tables.html`, `/spikes/latency.html`
 
 ## Repo map
 - `core/` — platform-neutral TypeScript. `test/boundaries.test.ts` enforces no React/Electron/tldraw/Node imports.
@@ -35,9 +37,11 @@ Exact and current. Run from the repo root.
 - `desktop/` — Electron main + preload (`src/`), `electron.vite.config.ts` (renderer built from `app/`), `e2e/`.
 - `site/` — Astro portfolio skeleton.
 - `bench/` — lab benchmarks (`boot/`), `aggregate.mjs`, `results/`.
+- `research/` — P0.5 spikes: `sync/` (fault simulation, growth), `claim/` (model check), `latency/` (Pencil kit), `onenote/` (export + aggregate stats). Personal data never enters it.
+- `app/spikes/` + `app/src/spikes/` — dev-only spike pages, not in production builds.
 - `scripts/certs.mjs` — mkcert certificates for iPad HTTPS.
-- `docs/` — SETUP, DECISIONS + `adr/`, `journal/`, LICENSES.
+- `docs/` — SETUP, FORMAT (page format v0), DECISIONS + `adr/`, `journal/`, `research/` (pre-registration, protocols, results, data), LICENSES.
 - `.github/workflows/ci.yml` — CI.
 
 ## Status
-Current phase: P0 in review (pull request open). Next: P1. Update at the end of every phase.
+Current phase: P0 and P0.5 in review (pull requests open). Waiting on the owner: Pencil latency measurement, OneNote statistics, OneNote task timings. Next: P1. Update at the end of every phase.

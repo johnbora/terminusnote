@@ -31,12 +31,13 @@ export default defineConfig(
         URL: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
+        structuredClone: 'readonly',
       },
     },
   },
   {
     // Functions passed to page.evaluate() run in the browser.
-    files: ['bench/**/*.mjs', 'app/scripts/**/*.mjs'],
+    files: ['bench/**/*.mjs', 'app/scripts/**/*.mjs', 'research/**/*.mjs'],
     languageOptions: {
       globals: {
         performance: 'readonly',

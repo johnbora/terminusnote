@@ -1,0 +1,13 @@
+Content-Type: multipart/related; boundary=MyPartBoundary198374
+
+--MyPartBoundary198374
+Content-Type: text/html
+Content-Disposition: form-data; name="Presentation"
+
+<html><head><title>handwriting zebraquartzmarker</title></head><body data-absolute-enabled="true"><div style="position:absolute;left:40px;top:80px;width:500px"><p>typed text</p></div></body></html>
+--MyPartBoundary198374
+Content-Type: application/inkml+xml
+Content-Disposition: form-data; name="presentation-onenote-inkml"
+
+<?xml version="1.0" encoding="utf-8"?><inkml:ink xmlns:inkml="http://www.w3.org/2003/InkML"><inkml:trace contextRef="#c0" brushRef="#br0">10 20, 11 21, 12 22, 13 23</inkml:trace><inkml:trace contextRef="#c0" brushRef="#br0">30 40, 31 41</inkml:trace></inkml:ink>
+--MyPartBoundary198374--

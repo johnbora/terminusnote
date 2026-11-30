@@ -1,0 +1,28 @@
+.tn-note-block {
+  background: var(--tn-chrome);
+  color: var(--tn-ink);
+  font:
+    14px/1.4 'IBM Plex Sans Condensed',
+    sans-serif;
+}
+.tn-note-block-body {
+  padding: 8px;
+}
+.tn-note-block .ProseMirror {
+  outline: none;
+}
+.tn-note-block table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 4px 0;
+  table-layout: fixed;
+}
+.tn-note-block td,
+.tn-note-block th {
+  border: 1px solid var(--tn-border);
+  padding: 4px 6px;
+  vertical-align: top;
+}
+.tn-note-block .selectedCell {
+  background: color-mix(in srgb, var(--tn-accent) 20%, transparent);
+}
