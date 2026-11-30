@@ -1,0 +1,45 @@
+{
+  "generatedAt": "2026-11-28T04:14:24.112Z",
+  "commit": "0182aa6",
+  "sources": [
+    {
+      "bench": "boot",
+      "result": "bench/results/boot.json",
+      "date": "2026-11-28T04:14:24.060Z",
+      "hardware": {
+        "platform": "linux 6.18.44-fc-v880",
+        "arch": "x64",
+        "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+        "cores": 4,
+        "memoryGB": 15.7,
+        "ci": false
+      }
+    }
+  ],
+  "metrics": {
+    "boot.canvasReady.p50": {
+      "value": 173.6,
+      "unit": "ms",
+      "bench": "boot",
+      "script": "bench/boot/run.mjs"
+    },
+    "boot.canvasReady.p95": {
+      "value": 199.3,
+      "unit": "ms",
+      "bench": "boot",
+      "script": "bench/boot/run.mjs"
+    },
+    "boot.canvasReady.min": {
+      "value": 163,
+      "unit": "ms",
+      "bench": "boot",
+      "script": "bench/boot/run.mjs"
+    },
+    "boot.canvasReady.max": {
+      "value": 199.3,
+      "unit": "ms",
+      "bench": "boot",
+      "script": "bench/boot/run.mjs"
+    }
+  }
+}

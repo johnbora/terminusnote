@@ -15,30 +15,57 @@ How this repo is set up and built, phase by phase, from `SPEC.md`.
 - `brew install git node gitleaks mkcert`, then `corepack enable`
 - Claude Code desktop app, GitHub Desktop (optional)
 
-### iPad testing from the dev machine
-- The dev server serves HTTPS on the LAN with an mkcert certificate. Microphone, service worker and offline storage only work on HTTPS.
-- Install mkcert's root certificate on the iPad once: send `rootCA.pem` (location: `mkcert -CAROOT`) to the iPad, install the profile in Settings, then enable it under Settings → General → About → Certificate Trust Settings.
-- Allow Node through Windows Firewall on private networks when Windows asks.
-- Phase reviews can also use the HTTPS preview URL Vercel builds for each branch (from P10).
-
-## 2. Create the repo
-1. On GitHub, create a new **public** repo named `terminusnote` (done: github.com/johnbora/terminusnote).
-2. Clone it (GitHub Desktop: File → Clone repository).
-3. Copy everything from this kit into the clone, dot-folders included (`.claude`, `.githooks`, `.github`, `.mcp.json`, `.gitignore`, `.gitattributes`). Do not copy a `.git` folder from anywhere else.
-4. Put your name in `LICENSE`.
-5. In the clone, turn on the commit checks:
+## 2. Clone and install
+1. Clone `johnbora/terminusnote` (GitHub Desktop: File → Clone repository).
+2. In the clone, turn on the commit checks once:
    ```
    git config core.hooksPath .githooks
    ```
-6. Commit on `main` ("Starter kit") and push.
+3. Install dependencies:
+   ```
+   corepack enable
+   pnpm install
+   ```
 
-## 3. Build
+## 3. Run the app
+| Command | Does |
+|---|---|
+| `pnpm dev:pwa` | Web app dev server at http://localhost:5173 (HTTPS when certificates exist, see below) |
+| `pnpm dev:desktop` | Electron app with hot reload |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm e2e` | Browser tests: Chromium, WebKit, and the PWA production build |
+| `pnpm e2e:desktop` | Builds the desktop app and runs the Electron start test |
+| `pnpm typecheck` · `pnpm lint` · `pnpm format:check` | The checks CI runs |
+| `pnpm build` | Builds every package |
+| `pnpm bench` | Lab benchmarks; results in `bench/results/` |
+
+First run of the browser tests: `pnpm --filter @terminusnote/app exec playwright install chromium webkit`.
+
+## 4. Test on the iPad over HTTPS
+The iPad needs HTTPS for the microphone, the service worker and offline storage.
+1. Create a certificate for this computer (needs mkcert from step 1):
+   ```
+   pnpm certs
+   ```
+   It covers `localhost`, this computer's network addresses and `<computer-name>.local`, and prints the address to open. Re-run it after the computer's network address changes.
+2. One time on the iPad: send `rootCA.pem` to the iPad (the command prints its location), open it, install the profile under **Settings → General → VPN & Device Management**, then turn on full trust under **Settings → General → About → Certificate Trust Settings**.
+3. Start the dev server: `pnpm dev:pwa`. Allow Node through Windows Firewall on private networks when Windows asks.
+4. In Safari on the iPad, open `https://<computer-address>:5173`. Share → **Add to Home Screen** installs it as an app.
+
+Use the dev server for iPad testing. A production build served on a network address counts as production to tldraw and stops drawing after 5 seconds without a license key; `localhost` is exempt.
+
+## 5. Troubleshooting
+- **Electron fails with "Electron failed to install correctly".** pnpm skipped Electron's download script. Run `node node_modules/electron/install.js` inside `desktop/`.
+- **Port 5173 already in use.** Another dev server is running. Stop it, or close the old terminal.
+- **The iPad shows a certificate warning.** Step 2 of section 4 isn't finished, or the computer's address changed: run `pnpm certs` again and restart the dev server.
+
+## 6. Build with Claude Code
 1. Open the folder in Claude Code. Approve the Playwright MCP server when asked.
 2. Type `/phase P0`.
 3. Read the plan, approve it, let it build.
 4. Review the pull request on GitHub, merge, then `/phase P1`. Repeat.
 
-## Commands in this kit
+## Claude Code commands
 | Command | Does |
 |---|---|
 | `/phase P<n>` | Plans, builds and closes one phase from SPEC §8 |

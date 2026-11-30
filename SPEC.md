@@ -19,6 +19,7 @@ Principles:
 
 ## 2. Read before writing code
 Current docs for the installed versions. These APIs changed across majors; do not rely on memory.
+- Primary sources over summaries: cite the section read. Yjs docs; Shapiro et al. 2011 (CRDTs); Kleppmann et al. 2019 ("Local-first software"); Microsoft [MS-ONE] / [MS-ONESTORE] (OneNote file format); the Pointer Events, SVG 2 and ISO 32000 (PDF) specs; tldraw and prosemirror-tables source.
 - tldraw: https://tldraw.dev/llms-full.txt. Reference patterns (read, do not fork wholesale): the Workflow starter kit (ports, port bindings) and the Agent starter kit (typed actions, validation of model output) at https://tldraw.dev/starter-kits/overview.
 - TipTap v3 tables. Electron (webContents.printToPDF, safeStorage). pdfjs-dist. pdf-lib. Yjs.
 - AWS SDK v3: S3 (including conditional writes If-Match / If-None-Match), Amazon Transcribe.
@@ -58,6 +59,7 @@ Current docs for the installed versions. These APIs changed across majors; do no
 - `python/terminusnote/` — Python package.
 - `infra/` — CloudFormation: bucket, Lambdas, function URLs, IAM, parameters.
 - `bench/` — reproducible benchmarks and the agent eval; results in `bench/results/`.
+- `research/` — P0.5 spikes, measurement kits and analysis scripts. Personal data never enters it: owner-run scripts read and write outside the repo and commit aggregates only.
 - `demo/` — synthetic demo notebook and recorded agent replays.
 - `site/` — portfolio site (Astro) and `site/capture/` media scripts.
 - `docs/` — ARCHITECTURE.md, SYNC.md, FORMAT.md, AGENT-API.md, DECISIONS.md (ADR index), `adr/`, `journal/`, `portfolio/`, LICENSES.md, RUNBOOK.md, THREAT-MODEL.md, DEVICES.md, MCP-CLIENTS.md.
@@ -66,7 +68,7 @@ Current docs for the installed versions. These APIs changed across majors; do no
 ## 5. Data model
 - Notebook → Section → Page. Sidebar tree: create, rename, drag-reorder, soft delete to Trash (30 days).
 - One Yjs doc per page. One Yjs doc for the notebook index (tree, titles, order, tombstones, jobs, automation rules).
-- tldraw store ↔ Yjs: each tldraw document record in a Y.Map keyed by record id. Local changes via `store.listen` (source `user`, scope `document`); remote changes via `store.mergeRemoteChanges`. Per-record last-writer-wins acceptable for v1; documented in SYNC.md.
+- tldraw store ↔ Yjs: each tldraw document record in a Y.Map keyed by record id. Local changes via `store.listen` (source `user`, scope `document`), coalesced to one `Y.Map.set` per record per finished gesture and flushed at least every 250 ms during long gestures; remote changes via `store.mergeRemoteChanges`. Per-record last-writer-wins acceptable for v1; a concurrent edit wins over a delete (Y.Map semantics, measured in P0.5); both documented in SYNC.md. Records are never split into per-property maps (slower loads, P0.5 growth spike).
 - IDs: ULID with prefixes — `nb_` notebook, `sec_` section, `pg_` page, `n_` node, `e_` edge, `t_` table, `c_` cell, `job_` job, `cs_` changeset. Assets keyed by sha256.
 - Every persisted doc carries `schemaVersion`. Schema changes ship with a migration function and a test.
 
@@ -126,6 +128,7 @@ Storage adapters (`core/` interface):
 - Layout-cache serializer for `note-block`: after each render, measure cell rects (`getBoundingClientRect`) and text line runs (`Range.getClientRects`) relative to the shape origin; record font, size, weight, style, color per run. `toSvg` renders from the cache. Blocks never rendered on this device are rendered offscreen and measured first.
 - Options: "Outline text" (bundled fonts → paths via opentype.js), "Embed fonts" (subset, base64 @font-face).
 - PDF (desktop): exported SVG in a hidden BrowserWindow → `webContents.printToPDF` with custom page size.
+- Export correctness is checked by independent tools: each exported SVG is rendered with resvg and compared to the canvas render with pixelmatch; exported PDFs pass qpdf `--check` and veraPDF.
 - PNG 1× / 2× / 4×. JSON Canvas 1.0 (`.canvas`) for interop with Obsidian and other canvas tools.
 - Annotated PDF: pdf-lib copies the original PDF's pages and draws ink over them as vector paths (`drawSvgPath`, canvas → PDF points with y-flip, clipped to page). Original text stays selectable.
 - Documented limitation: printouts are embedded raster images inside SVG/PDF canvas exports; annotated PDF is the vector path for printouts.
@@ -133,10 +136,13 @@ Storage adapters (`core/` interface):
 ### F6 — Sync
 Per-device state files; no server holds state.
 - Each install (and each agent host) has a `deviceId`. Agent devices are named `agent-<name>`.
-- S3 layout under `<notebookId>/`: `docs/<docId>/<deviceId>.ystate` · `assets/<sha256>` · `jobs/<jobId>.claim` · `mirror/…` (F9.1).
-- Push: on change, debounce 3 s, upload `Y.encodeStateAsUpdate(doc)` to the device's own key only.
-- Pull: on focus and every 20 s while focused (every 5 s while any job is running): ListObjectsV2 under `docs/`; GET changed ETags; `Y.applyUpdate`. Yjs merge is commutative and idempotent; all devices converge.
-- Agent hosts write their state file with a conditional PUT (If-Match on the previous ETag); on 412 reload, merge, retry. Concurrent agent writes therefore cannot drop updates.
+- S3 layout under `<notebookId>/`: `docs/<docId>/<deviceId>/snapshot.ystate` + `docs/<docId>/<deviceId>/d-<seq>.yupd` · `assets/<sha256>` · `jobs/<jobId>.claim` · `mirror/…` (F9.1).
+- Every write is conditional (`If-Match` on the last known ETag, `If-None-Match: *` for a new key), for every device, not only agents. P0.5 showed unconditional writes lose data: a delayed duplicate of an older upload overwrote a newer one in 18 of 10,000 simulated runs (ADR 0006).
+- Push: on change, debounce 3 s, upload only the delta since the last acknowledged push (`Y.encodeStateAsUpdate(doc, ackedStateVector)`) as a new key `d-<seq>.yupd` with `If-None-Match: *`. Uploading the full state each time costs 50–100× more data (P0.5: a whole session's delta is 49–187 KB against 2.5–17 MB of state).
+- Compaction: past 1 MB or 200 delta files, a device writes its full state to its `snapshot.ystate` (conditional) and then deletes its own deltas the snapshot covers.
+- Pull: on focus and every 20 s while focused (every 5 s while any job is running): ListObjectsV2 under `docs/`; GET new or changed objects by ETag; `Y.applyUpdate`. Yjs merge is commutative and idempotent; all devices converge.
+- Before P5 builds this, `research/sync/sim.mjs` is extended to the delta + compaction design and must pass the P0.5 kill criteria over 10,000 seeds.
+- On 412 a writer reloads the object, merges and retries, so concurrent writers to one key (two agent instances) cannot drop updates.
 - Assets: upload before pushing any doc that references them; PUT only after HEAD → 404. Lazy download, local cache.
 - Fully functional offline; queued work resumes.
 - Always-visible status: Synced (time) / Pending n / Offline / Error → sync log panel (last 200 events).
@@ -211,7 +217,7 @@ graph/nodes.jsonl, graph/edges.jsonl   notebook-wide, one record per line, for d
   - 3+ images dropped together → `ingest-images`: frame as a mood board, caption, tag, group by theme.
   - Document or folder linked → `ingest-doc`: per-node summaries, proposed depends-on edges.
   - Each rule: enabled, instruction template, autoReview.
-- Dispatcher Lambda: S3 PutObject trigger under `docs/`, ignoring keys written by agent devices. Loads the index, finds pending jobs, claims each by conditional create of `jobs/<jobId>.claim` (If-None-Match: *) for exactly-once processing. Voice jobs: Amazon Transcribe batch → transcript to sidecar and voice node. Then creates a Managed Agents session (agent `terminus-keeper`, vault with the MCP bearer credential, session budget default $2) and sends one user.message: job instruction, transcript or text, pageId, selection, viewport. Job → running with sessionId.
+- Dispatcher Lambda: S3 PutObject trigger under `docs/`, ignoring keys written by agent devices. Loads the index, finds pending jobs, claims each with a leased claim object `{ owner, attempt, leaseUntil }`: create with `If-None-Match: *`, or take an expired lease over with `If-Match` and the next attempt number (ADR 0007). The agent's `apply_ops` are staged per attempt; `complete_job` commits them with a compare-and-set on the job record, so the first attempt to commit wins and changes land exactly once. A sweeper Lambda re-invokes the dispatcher every 5 minutes so a crashed claim recovers without waiting for the next edit. Model-checked in P0.5 (`research/claim/check.mjs`). Voice jobs: Amazon Transcribe batch → transcript to sidecar and voice node. Then creates a Managed Agents session (agent `terminus-keeper`, vault with the MCP bearer credential, session budget default $2) and sends one user.message: job instruction, transcript or text, pageId, selection, viewport. Job → running with sessionId.
 - Webhook Lambda (`session.status_idled`, signature verified with the SDK's `beta.webhooks.unwrap`): job still not completed → mark failed with the last agent message.
 - App job cards: pending / running / done / failed, progress lines, links to changesets, Retry.
 - `agents/terminus-keeper/` (synced with `ant apply`, IDs in claude-lock.json): model `claude-opus-5-5` · system prompt: maintain the owner's notebook graph; read AGENTS.md via MCP first; soft delete only; inferred edges as proposals; preserve user layout; one `apply_ops` per logical change with a clear summary; finish every job with `complete_job` or `fail_job` · mcp_servers: the HTTP MCP endpoint · mcp_toolset permission_policy `always_allow` (own server, every write reversible) · web tools disabled. Vault: `static_bearer` credential keyed by the MCP URL.
@@ -396,6 +402,7 @@ Lab benchmarks (F13, F14.6) prove the design. F15 proves real use: what happened
 - S3 `meta/compat.json` lists the minimum client version per schemaVersion. A client never writes a doc whose schemaVersion is newer than it understands; that notebook turns read-only with an "Update required" banner.
 
 #### F16.2 Idempotency and timeouts
+- Agent ops inside a job are staged per attempt and committed once by `complete_job` (F10, ADR 0007).
 - Every op batch carries a client-generated `batchId`. `apply_ops` and file write-back dedupe on it, so a retried agent call never duplicates nodes.
 - Dispatcher, webhook and forwarder handlers are idempotent per event ID.
 - Every external call has a timeout and retry with backoff and jitter.
@@ -458,11 +465,16 @@ Multi-user collaboration · dedicated handwriting OCR (the agent reads handwriti
 Report per phase: what works, what does not, exact commands for desktop and iPad, open decisions.
 Every phase also closes with (F13): journal entry draft, new or updated ADRs, bench scripts for the features shipped in that phase, refreshed captures for those features.
 - P0 — Scaffold: all packages exist and build; Electron app and PWA boot to an empty canvas; PWA dev server reachable from the iPad over the LAN with HTTPS (mkcert; microphone, service worker and OPFS need a secure context), steps in docs/SETUP.md; CLAUDE.md; CI; gitleaks; MIT license; public repo; empty `site/` skeleton; F14 tokens, MODEL/PAPER themes, UI fonts, chrome skeleton (command strip, status bar, command line shell).
-- P1 — Shell, storage, snapshots, search, F1, F2, graph primitives (nodes, ports, edges, IDs), ops + changesets + undo, Mirror generator (page.json, page.md), Source panel read view; F14 command registry, tri-menu, command line commands, window/crossing selection, grips + snap markers, mosaic, worker-based image-drop pipeline, `bench/interaction`; F15 telemetry schema + allowlist test, local log buffers, field timers; F16 batchIds, property-based tests.
-- P2 — Spike gate, then F3. Prove TipTap tables inside a tldraw shape first: depth-6 nesting; one header merged across 3 columns over 3 cells; split; Tab navigation; typing in a nested cell under Playwright WebKit and on a real iPad. Pass → build F3. Fail → stop, report, propose an alternative (custom recursive table component), wait.
+- P0.5 — Discovery and risk. Deeper, not bigger: no features. Raw material first (the owner's OneNote export, read locally, aggregates only; primary specs and source). Spikes with kill criteria written before they run:
+  1. Pencil latency: PWA vs a native PencilKit baseline, 240 fps video. The owner sets the threshold before filming.
+  2. Nested tables: TipTap tables inside a tldraw shape (the P2 gate, moved forward).
+  3. Sync: tldraw records ↔ Yjs ↔ per-device S3 files under seeded fault simulation (10,000 runs) plus six months of simulated growth. Any non-converging seed kills the design.
+  Plus a model check of the S3 job-claim protocol, `docs/FORMAT.md` v0, and baseline task timings (OneNote vs plan, with Keystroke-Level Model estimates). One ADR per spike: keep, change or kill. Revise this phase list from the results. Stop and report the measured numbers before P1. Results: `docs/research/P0.5-results.md`.
+- P1 — (The owner's Pencil latency verdict, ADR 0009, comes in before P1 merges: P1's pen path depends on it.) Shell, storage, snapshots, search, F1, F2, graph primitives (nodes, ports, edges, IDs), ops + changesets + undo, Mirror generator (page.json, page.md), Source panel read view; F14 command registry, tri-menu, command line commands, window/crossing selection, grips + snap markers, mosaic, worker-based image-drop pipeline, `bench/interaction`; F15 telemetry schema + allowlist test, local log buffers, field timers; F16 batchIds, property-based tests.
+- P2 — F3, built on the P0.5 table spike. Re-check the gate first if the spike left items open: depth-6 nesting; one header merged across 3 columns over 3 cells; split; Tab navigation; typing in a nested cell under Playwright WebKit and on a real iPad. Pass → build F3. Fail → stop, report, propose an alternative (custom recursive table component), wait.
 - P3 — F4 PDF printouts; F14 title block (needs F3 tables).
 - P4 — F5 Export.
-- P5 — F6 Sync + infra; mirror-builder Lambda; F15 telemetry upload, forwarder Lambda, Grafana backend, sync-lag measurement; F16 version-skew guard, storage management, page history, sync chaos tests.
+- P5 — First extend the P0.5 sync simulation to the delta + compaction design (F6) and pass it. Then F6 Sync + infra; mirror-builder Lambda; F15 telemetry upload, forwarder Lambda, Grafana backend, sync-lag measurement; F16 version-skew guard, storage management, page history, sync chaos tests.
 - P6 — F7 graph views + F8 linked documents; F14 PCB wire routing, scale bands, lineage red line, tri-navigator minimap, layers panel.
 - P7 — F9 MCP server (stdio first, then HTTP), review/undo UI, AGENTS.md, SKILL.md; F17.1 resources, prompts, toolsetVersion, read-only token, client contract tests, MCP-CLIENTS.md. Add the local server to the repo's `.mcp.json` so Claude Code can use the notebook during development. Gate: Claude Code over stdio builds the example tree from one text prompt.
 - P8 — F10 jobs: voice, automations, dispatcher, webhook, Managed Agents files. Needs Anthropic API key + AWS. F15 job traces (incl. Claude API tracing destination), usage capture, daily/monthly caps, job Timing tab; F16 Pause agent, automation loop limits; F17.1 OAuth on the remote endpoint; F17.2 Connections page, vault credentials, per-session connections, approval cards.
