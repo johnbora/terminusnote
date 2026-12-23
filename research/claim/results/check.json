@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-30T04:43:03.019Z",
+  "limits": {
+    "crashes": 2,
+    "expiries": 2,
+    "sessionFailures": 1
+  },
+  "results": [
+    {
+      "protocol": "v1",
+      "states": 156,
+      "terminalStates": 16,
+      "S1_effectsAtMostOnce": {
+        "holds": true
+      },
+      "S2_oneSessionPerJob": {
+        "holds": true
+      },
+      "L_jobAlwaysFinishes": {
+        "holds": false,
+        "counterexample": [
+          "D1 reads job status",
+          "D1 PUT claim If-None-Match:*",
+          "D1 crashes at session",
+          "D1 reads job status",
+          "D1 PUT claim If-None-Match:*",
+          "D2 reads job status",
+          "D2 PUT claim If-None-Match:*"
+        ],
+        "stuckState": {
+          "status": "pending",
+          "claim": {
+            "owner": 0,
+            "attempt": 1,
+            "expired": false
+          },
+          "sessions": [],
+          "effects": 0,
+          "committed": null,
+          "d": [
+            {
+              "pc": "end",
+              "attempt": 0
+            },
+            {
+              "pc": "end",
+              "attempt": 0
+            }
+          ],
+          "crashes": 1,
+          "expiries": 0,
+          "sessionFailures": 0
+        }
+      }
+    },
+    {
+      "protocol": "v2",
+      "states": 87581,
+      "terminalStates": 1640,
+      "S1_effectsAtMostOnce": {
+        "holds": false,
+        "counterexample": [
+          "D1 reads job status",
+          "D1 claim (create, or take over an expired lease with If-Match)",
+          "D1 creates agent session (attempt 1)",
+          "D2 reads job status",
+          "session 1 applies its ops",
+          "lease expires",
+          "D2 claim (create, or take over an expired lease with If-Match)",
+          "D2 creates agent session (attempt 2)",
+          "session 2 applies its ops"
+        ]
+      },
+      "S2_oneSessionPerJob": {
+        "holds": false,
+        "counterexample": [
+          "D1 reads job status",
+          "D1 claim (create, or take over an expired lease with If-Match)",
+          "D1 creates agent session (attempt 1)",
+          "D2 reads job status",
+          "lease expires",
+          "D2 claim (create, or take over an expired lease with If-Match)",
+          "D2 creates agent session (attempt 2)"
+        ]
+      },
+      "L_jobAlwaysFinishes": {
+        "holds": true
+      }
+    },
+    {
+      "protocol": "v3",
+      "states": 65821,
+      "terminalStates": 1884,
+      "S1_effectsAtMostOnce": {
+        "holds": true
+      },
+      "S2_oneSessionPerJob": {
+        "holds": false,
+        "counterexample": [
+          "D1 reads job status",
+          "D1 claim (create, or take over an expired lease with If-Match)",
+          "D1 creates agent session (attempt 1)",
+          "D2 reads job status",
+          "lease expires",
+          "D2 claim (create, or take over an expired lease with If-Match)",
+          "D2 creates agent session (attempt 2)"
+        ]
+      },
+      "L_jobAlwaysFinishes": {
+        "holds": true
+      }
+    }
+  ]
+}

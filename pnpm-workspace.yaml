@@ -1,0 +1,12 @@
+packages:
+  - core
+  - app
+  - desktop
+  - site
+  - bench
+  - research
+
+# pnpm 10 runs dependency install scripts only for packages listed here.
+onlyBuiltDependencies:
+  - electron
+  - esbuild

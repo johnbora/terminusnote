@@ -1,0 +1,517 @@
+{
+  "date": "2026-11-30T04:41:17.804Z",
+  "yjs": "13.6.33",
+  "node": "v22.23.5",
+  "scenarios": {
+    "typical": {
+      "weeks": 26,
+      "sessionsPerWeek": 3,
+      "strokes": 40,
+      "moves": 15,
+      "deletes": 5,
+      "textEdits": 3
+    },
+    "heavy": {
+      "weeks": 26,
+      "sessionsPerWeek": 7,
+      "strokes": 120,
+      "moves": 40,
+      "deletes": 15,
+      "textEdits": 10
+    }
+  },
+  "results": [
+    {
+      "scenario": "typical",
+      "binding": "raw",
+      "seconds": 1.5,
+      "final": {
+        "month": 6,
+        "liveRecords": 2750,
+        "storeChanges": 339357,
+        "stateBytes": 2475042,
+        "liveJsonBytes": 2600087,
+        "overhead": 0.95,
+        "loadMs": 18.5,
+        "sessionDeltaMedianBytes": 55334
+      },
+      "series": [
+        {
+          "month": 1,
+          "liveRecords": 459,
+          "storeChanges": 56037,
+          "stateBytes": 411803,
+          "liveJsonBytes": 433802,
+          "overhead": 0.95,
+          "loadMs": 3.7,
+          "sessionDeltaMedianBytes": 47084
+        },
+        {
+          "month": 2,
+          "liveRecords": 917,
+          "storeChanges": 112475,
+          "stateBytes": 821125,
+          "liveJsonBytes": 864074,
+          "overhead": 0.95,
+          "loadMs": 5.1,
+          "sessionDeltaMedianBytes": 49756
+        },
+        {
+          "month": 3,
+          "liveRecords": 1375,
+          "storeChanges": 169621,
+          "stateBytes": 1233341,
+          "liveJsonBytes": 1296875,
+          "overhead": 0.95,
+          "loadMs": 8.3,
+          "sessionDeltaMedianBytes": 50295
+        },
+        {
+          "month": 4,
+          "liveRecords": 1833,
+          "storeChanges": 226399,
+          "stateBytes": 1647405,
+          "liveJsonBytes": 1731395,
+          "overhead": 0.95,
+          "loadMs": 11,
+          "sessionDeltaMedianBytes": 52102
+        },
+        {
+          "month": 5,
+          "liveRecords": 2292,
+          "storeChanges": 281680,
+          "stateBytes": 2052422,
+          "liveJsonBytes": 2157013,
+          "overhead": 0.95,
+          "loadMs": 14.9,
+          "sessionDeltaMedianBytes": 53161
+        },
+        {
+          "month": 6,
+          "liveRecords": 2750,
+          "storeChanges": 339357,
+          "stateBytes": 2475042,
+          "liveJsonBytes": 2600087,
+          "overhead": 0.95,
+          "loadMs": 18.5,
+          "sessionDeltaMedianBytes": 55334
+        }
+      ]
+    },
+    {
+      "scenario": "typical",
+      "binding": "coalesced",
+      "seconds": 0.6,
+      "final": {
+        "month": 6,
+        "liveRecords": 2750,
+        "storeChanges": 339357,
+        "stateBytes": 2445443,
+        "liveJsonBytes": 2600087,
+        "overhead": 0.94,
+        "loadMs": 16.4,
+        "sessionDeltaMedianBytes": 49401
+      },
+      "series": [
+        {
+          "month": 1,
+          "liveRecords": 459,
+          "storeChanges": 56037,
+          "stateBytes": 407276,
+          "liveJsonBytes": 433802,
+          "overhead": 0.94,
+          "loadMs": 2.3,
+          "sessionDeltaMedianBytes": 46187
+        },
+        {
+          "month": 2,
+          "liveRecords": 917,
+          "storeChanges": 112475,
+          "stateBytes": 811498,
+          "liveJsonBytes": 864074,
+          "overhead": 0.94,
+          "loadMs": 4.2,
+          "sessionDeltaMedianBytes": 47662
+        },
+        {
+          "month": 3,
+          "liveRecords": 1375,
+          "storeChanges": 169621,
+          "stateBytes": 1218721,
+          "liveJsonBytes": 1296875,
+          "overhead": 0.94,
+          "loadMs": 9.8,
+          "sessionDeltaMedianBytes": 47662
+        },
+        {
+          "month": 4,
+          "liveRecords": 1833,
+          "storeChanges": 226399,
+          "stateBytes": 1627734,
+          "liveJsonBytes": 1731395,
+          "overhead": 0.94,
+          "loadMs": 10.5,
+          "sessionDeltaMedianBytes": 48036
+        },
+        {
+          "month": 5,
+          "liveRecords": 2292,
+          "storeChanges": 281680,
+          "stateBytes": 2027822,
+          "liveJsonBytes": 2157013,
+          "overhead": 0.94,
+          "loadMs": 28.2,
+          "sessionDeltaMedianBytes": 48629
+        },
+        {
+          "month": 6,
+          "liveRecords": 2750,
+          "storeChanges": 339357,
+          "stateBytes": 2445443,
+          "liveJsonBytes": 2600087,
+          "overhead": 0.94,
+          "loadMs": 16.4,
+          "sessionDeltaMedianBytes": 49401
+        }
+      ]
+    },
+    {
+      "scenario": "typical",
+      "binding": "perProp",
+      "seconds": 1.1,
+      "final": {
+        "month": 6,
+        "liveRecords": 2750,
+        "storeChanges": 339357,
+        "stateBytes": 2671109,
+        "liveJsonBytes": 2600087,
+        "overhead": 1.03,
+        "loadMs": 46.5,
+        "sessionDeltaMedianBytes": 41483
+      },
+      "series": [
+        {
+          "month": 1,
+          "liveRecords": 459,
+          "storeChanges": 56037,
+          "stateBytes": 443168,
+          "liveJsonBytes": 433802,
+          "overhead": 1.02,
+          "loadMs": 8.1,
+          "sessionDeltaMedianBytes": 38846
+        },
+        {
+          "month": 2,
+          "liveRecords": 917,
+          "storeChanges": 112475,
+          "stateBytes": 883720,
+          "liveJsonBytes": 864074,
+          "overhead": 1.02,
+          "loadMs": 12.5,
+          "sessionDeltaMedianBytes": 39187
+        },
+        {
+          "month": 3,
+          "liveRecords": 1375,
+          "storeChanges": 169621,
+          "stateBytes": 1326575,
+          "liveJsonBytes": 1296875,
+          "overhead": 1.02,
+          "loadMs": 29.1,
+          "sessionDeltaMedianBytes": 39635
+        },
+        {
+          "month": 4,
+          "liveRecords": 1833,
+          "storeChanges": 226399,
+          "stateBytes": 1771918,
+          "liveJsonBytes": 1731395,
+          "overhead": 1.02,
+          "loadMs": 30.4,
+          "sessionDeltaMedianBytes": 40110
+        },
+        {
+          "month": 5,
+          "liveRecords": 2292,
+          "storeChanges": 281680,
+          "stateBytes": 2210842,
+          "liveJsonBytes": 2157013,
+          "overhead": 1.02,
+          "loadMs": 47,
+          "sessionDeltaMedianBytes": 40673
+        },
+        {
+          "month": 6,
+          "liveRecords": 2750,
+          "storeChanges": 339357,
+          "stateBytes": 2671109,
+          "liveJsonBytes": 2600087,
+          "overhead": 1.03,
+          "loadMs": 46.5,
+          "sessionDeltaMedianBytes": 41483
+        }
+      ]
+    },
+    {
+      "scenario": "heavy",
+      "binding": "raw",
+      "seconds": 14.6,
+      "final": {
+        "month": 6,
+        "liveRecords": 19156,
+        "storeChanges": 2364487,
+        "stateBytes": 17347996,
+        "liveJsonBytes": 18200387,
+        "overhead": 0.95,
+        "loadMs": 148.8,
+        "sessionDeltaMedianBytes": 186652
+      },
+      "series": [
+        {
+          "month": 0,
+          "liveRecords": 3158,
+          "storeChanges": 382678,
+          "stateBytes": 2818611,
+          "liveJsonBytes": 2963191,
+          "overhead": 0.95,
+          "loadMs": 21.4,
+          "sessionDeltaMedianBytes": 144159
+        },
+        {
+          "month": 1,
+          "liveRecords": 6315,
+          "storeChanges": 774460,
+          "stateBytes": 5684313,
+          "liveJsonBytes": 5970846,
+          "overhead": 0.95,
+          "loadMs": 43.6,
+          "sessionDeltaMedianBytes": 154977
+        },
+        {
+          "month": 2,
+          "liveRecords": 9473,
+          "storeChanges": 1164826,
+          "stateBytes": 8545721,
+          "liveJsonBytes": 8973768,
+          "overhead": 0.95,
+          "loadMs": 77.4,
+          "sessionDeltaMedianBytes": 163951
+        },
+        {
+          "month": 3,
+          "liveRecords": 12630,
+          "storeChanges": 1553351,
+          "stateBytes": 11386682,
+          "liveJsonBytes": 11953179,
+          "overhead": 0.95,
+          "loadMs": 113.7,
+          "sessionDeltaMedianBytes": 172855
+        },
+        {
+          "month": 4,
+          "liveRecords": 15788,
+          "storeChanges": 1947152,
+          "stateBytes": 14274744,
+          "liveJsonBytes": 14979600,
+          "overhead": 0.95,
+          "loadMs": 134.4,
+          "sessionDeltaMedianBytes": 180096
+        },
+        {
+          "month": 5,
+          "liveRecords": 18945,
+          "storeChanges": 2338175,
+          "stateBytes": 17152516,
+          "liveJsonBytes": 17995696,
+          "overhead": 0.95,
+          "loadMs": 150.8,
+          "sessionDeltaMedianBytes": 186380
+        },
+        {
+          "month": 6,
+          "liveRecords": 19156,
+          "storeChanges": 2364487,
+          "stateBytes": 17347996,
+          "liveJsonBytes": 18200387,
+          "overhead": 0.95,
+          "loadMs": 148.8,
+          "sessionDeltaMedianBytes": 186652
+        }
+      ]
+    },
+    {
+      "scenario": "heavy",
+      "binding": "coalesced",
+      "seconds": 6.4,
+      "final": {
+        "month": 6,
+        "liveRecords": 19156,
+        "storeChanges": 2364487,
+        "stateBytes": 17139441,
+        "liveJsonBytes": 18200387,
+        "overhead": 0.94,
+        "loadMs": 124.8,
+        "sessionDeltaMedianBytes": 150420
+      },
+      "series": [
+        {
+          "month": 0,
+          "liveRecords": 3158,
+          "storeChanges": 382678,
+          "stateBytes": 2784639,
+          "liveJsonBytes": 2963191,
+          "overhead": 0.94,
+          "loadMs": 18.3,
+          "sessionDeltaMedianBytes": 137359
+        },
+        {
+          "month": 1,
+          "liveRecords": 6315,
+          "storeChanges": 774460,
+          "stateBytes": 5615702,
+          "liveJsonBytes": 5970846,
+          "overhead": 0.94,
+          "loadMs": 39,
+          "sessionDeltaMedianBytes": 142376
+        },
+        {
+          "month": 2,
+          "liveRecords": 9473,
+          "storeChanges": 1164826,
+          "stateBytes": 8442660,
+          "liveJsonBytes": 8973768,
+          "overhead": 0.94,
+          "loadMs": 60.7,
+          "sessionDeltaMedianBytes": 145803
+        },
+        {
+          "month": 3,
+          "liveRecords": 12630,
+          "storeChanges": 1553351,
+          "stateBytes": 11249318,
+          "liveJsonBytes": 11953179,
+          "overhead": 0.94,
+          "loadMs": 83.1,
+          "sessionDeltaMedianBytes": 147225
+        },
+        {
+          "month": 4,
+          "liveRecords": 15788,
+          "storeChanges": 1947152,
+          "stateBytes": 14102892,
+          "liveJsonBytes": 14979600,
+          "overhead": 0.94,
+          "loadMs": 113.1,
+          "sessionDeltaMedianBytes": 148726
+        },
+        {
+          "month": 5,
+          "liveRecords": 18945,
+          "storeChanges": 2338175,
+          "stateBytes": 16946297,
+          "liveJsonBytes": 17995696,
+          "overhead": 0.94,
+          "loadMs": 152.5,
+          "sessionDeltaMedianBytes": 150417
+        },
+        {
+          "month": 6,
+          "liveRecords": 19156,
+          "storeChanges": 2364487,
+          "stateBytes": 17139441,
+          "liveJsonBytes": 18200387,
+          "overhead": 0.94,
+          "loadMs": 124.8,
+          "sessionDeltaMedianBytes": 150420
+        }
+      ]
+    },
+    {
+      "scenario": "heavy",
+      "binding": "perProp",
+      "seconds": 13,
+      "final": {
+        "month": 6,
+        "liveRecords": 19156,
+        "storeChanges": 2364487,
+        "stateBytes": 18872291,
+        "liveJsonBytes": 18200387,
+        "overhead": 1.04,
+        "loadMs": 465.3,
+        "sessionDeltaMedianBytes": 134193
+      },
+      "series": [
+        {
+          "month": 0,
+          "liveRecords": 3158,
+          "storeChanges": 382678,
+          "stateBytes": 3047211,
+          "liveJsonBytes": 2963191,
+          "overhead": 1.03,
+          "loadMs": 54.3,
+          "sessionDeltaMedianBytes": 116902
+        },
+        {
+          "month": 1,
+          "liveRecords": 6315,
+          "storeChanges": 774460,
+          "stateBytes": 6169032,
+          "liveJsonBytes": 5970846,
+          "overhead": 1.03,
+          "loadMs": 160.9,
+          "sessionDeltaMedianBytes": 123388
+        },
+        {
+          "month": 2,
+          "liveRecords": 9473,
+          "storeChanges": 1164826,
+          "stateBytes": 9286269,
+          "liveJsonBytes": 8973768,
+          "overhead": 1.03,
+          "loadMs": 199.5,
+          "sessionDeltaMedianBytes": 126317
+        },
+        {
+          "month": 3,
+          "liveRecords": 12630,
+          "storeChanges": 1553351,
+          "stateBytes": 12382896,
+          "liveJsonBytes": 11953179,
+          "overhead": 1.04,
+          "loadMs": 224.9,
+          "sessionDeltaMedianBytes": 128731
+        },
+        {
+          "month": 4,
+          "liveRecords": 15788,
+          "storeChanges": 1947152,
+          "stateBytes": 15526658,
+          "liveJsonBytes": 14979600,
+          "overhead": 1.04,
+          "loadMs": 251.6,
+          "sessionDeltaMedianBytes": 131674
+        },
+        {
+          "month": 5,
+          "liveRecords": 18945,
+          "storeChanges": 2338175,
+          "stateBytes": 18659760,
+          "liveJsonBytes": 17995696,
+          "overhead": 1.04,
+          "loadMs": 390.7,
+          "sessionDeltaMedianBytes": 134025
+        },
+        {
+          "month": 6,
+          "liveRecords": 19156,
+          "storeChanges": 2364487,
+          "stateBytes": 18872291,
+          "liveJsonBytes": 18200387,
+          "overhead": 1.04,
+          "loadMs": 465.3,
+          "sessionDeltaMedianBytes": 134193
+        }
+      ]
+    }
+  ]
+}

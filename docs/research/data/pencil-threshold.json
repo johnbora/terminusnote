@@ -1,0 +1,7 @@
+{
+  "killMs": null,
+  "changeMs": 8,
+  "setBy": "owner",
+  "committedBeforeFilming": false,
+  "note": "Set killMs and committedBeforeFilming: true, commit, then film. analyze.mjs refuses to give a verdict otherwise."
+}

@@ -1,0 +1,15 @@
+Content-Type: text/html; charset=utf-8
+
+<html><head><title>zebraquartzmarker planning page</title></head>
+<body data-absolute-enabled="true" style="font-family:Calibri;font-size:11pt">
+<div style="position:absolute;left:48px;top:120px;width:624px">
+<p>zebraquartzmarker idea list</p>
+<table border="1">
+<tr><td colspan="3">header zebraquartzmarker</td></tr>
+<tr><td>left</td><td><table border="1"><tr><td><table border="1"><tr><td>deep</td><td>x</td></tr></table></td><td>b</td></tr></table></td><td>right</td></tr>
+</table>
+</div>
+<div style="position:absolute;left:900px;top:40px;width:300px"><p>side note</p></div>
+<img src="https://graph.microsoft.com/v1.0/resources/1/$value" width="400" height="300" style="position:absolute;left:100px;top:700px" />
+<object data-attachment="zebraquartzmarker.pdf" type="application/pdf" data="https://graph.microsoft.com/v1.0/resources/2/$value" />
+</body></html>

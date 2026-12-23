@@ -1,0 +1,69 @@
+---
+// Placeholder page. The case study, metrics, decisions and journal arrive in P11 (SPEC F13).
+const repo = 'https://github.com/johnbora/terminusnote'
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="TerminusNote: infinite-canvas notebook. Portfolio site, in development." />
+    <title>TerminusNote</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: #121a2a;
+        --text: #c8d0df;
+        --muted: #8a95ae;
+        --title: #f2e14c;
+        --accent: #e2382f;
+        --border: #2a3449;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--text);
+        font: 16px/1.6 'IBM Plex Sans', system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+      }
+      main {
+        max-width: 40rem;
+        padding: 2rem 1rem;
+        border-top: 1px solid var(--border);
+      }
+      .eyebrow {
+        color: var(--muted);
+        font: 12px/1 'IBM Plex Mono', ui-monospace, monospace;
+        letter-spacing: 0.08em;
+      }
+      h1 {
+        color: var(--title);
+        font: italic 800 3rem/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        margin: 0.25rem 0 1rem;
+      }
+      h1 span {
+        color: var(--accent);
+        font-style: normal;
+        font-size: 1.25rem;
+        vertical-align: middle;
+      }
+      a {
+        color: var(--title);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">PORTFOLIO · IN DEVELOPMENT</p>
+      <h1><span aria-hidden="true">▲</span> TERMINUSNOTE</h1>
+      <p>
+        An infinite-canvas notebook for desktop and iPad: pen ink over PDF printouts, tables nested
+        inside tables, and idea trees that people and AI agents both edit.
+      </p>
+      <p>This site will hold the case study, measured results, decision records and the build journal.</p>
+      <p><a href={repo}>Source on GitHub</a></p>
+    </main>
+  </body>
+</html>
